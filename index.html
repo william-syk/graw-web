@@ -1,0 +1,300 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>你画我猜 · 手账日记</title>
+    <!-- Google Fonts – 手绘风格 & 中文友好 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&family=ZCOOL+KuaiLe&family=Ma+Shan+Zheng&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<div id="app">
+    <!-- ====== 页面：首页 ====== -->
+    <div id="page-home" class="page active">
+        <div class="notebook-bg"></div>
+        <div class="home-content">
+            <div class="washi-tape left"></div>
+            <div class="washi-tape right"></div>
+            <h1 class="home-title">🎨 你画我猜</h1>
+            <p class="home-subtitle">—— 手账本上的小游戏 ——</p>
+            <div class="home-sticker">
+                <span class="sticker-emoji">✏️</span>
+                <span class="sticker-emoji">🖌️</span>
+                <span class="sticker-emoji">📝</span>
+            </div>
+            <div class="home-buttons">
+                <button class="btn-handdrawn" data-page="game-setup">
+                    <span class="btn-icon">🎯</span> 开始游戏
+                </button>
+                <button class="btn-handdrawn" data-page="freedraw">
+                    <span class="btn-icon">🎨</span> 自由绘画
+                </button>
+                <button class="btn-handdrawn" data-page="gallery">
+                    <span class="btn-icon">🖼️</span> 画作展览
+                </button>
+            </div>
+            <div class="home-footer-note">
+                <span>✎ 毕业设计 · 用画笔记录灵感</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====== 页面：游戏设置 ====== -->
+    <div id="page-game-setup" class="page">
+        <div class="page-header">
+            <button class="btn-back" data-page="home">← 返回</button>
+            <h2>🎯 游戏设置</h2>
+        </div>
+        <div class="setup-card">
+            <div class="setup-section">
+                <label class="setup-label">⏱️ 绘画时间</label>
+                <div class="btn-group">
+                    <button class="btn-chip" data-time="60">60秒</button>
+                    <button class="btn-chip active" data-time="90">90秒</button>
+                    <button class="btn-chip" data-time="120">120秒</button>
+                    <button class="btn-chip" data-time="180">180秒</button>
+                </div>
+            </div>
+            <div class="setup-section">
+                <label class="setup-label">📂 词语分类</label>
+                <div class="btn-group">
+                    <button class="btn-chip active" data-cat="mixed">混合</button>
+                    <button class="btn-chip" data-cat="animal">动物</button>
+                    <button class="btn-chip" data-cat="food">食物</button>
+                    <button class="btn-chip" data-cat="object">物品</button>
+                    <button class="btn-chip" data-cat="action">动作</button>
+                </div>
+            </div>
+            <div class="setup-section">
+                <label class="setup-label">💡 提示数量</label>
+                <div class="btn-group">
+                    <button class="btn-chip active" data-hint="1">1个</button>
+                    <button class="btn-chip" data-hint="2">2个</button>
+                    <button class="btn-chip" data-hint="3">3个</button>
+                </div>
+            </div>
+            <div class="setup-section">
+                <label class="setup-label">📝 词语难度</label>
+                <div class="btn-group">
+                    <button class="btn-chip active" data-diff="easy">简单</button>
+                    <button class="btn-chip" data-diff="medium">中等</button>
+                    <button class="btn-chip" data-diff="hard">困难</button>
+                </div>
+            </div>
+            <button class="btn-handdrawn primary" data-page="game-play">
+                <span class="btn-icon">🚀</span> 开始画画！
+            </button>
+        </div>
+    </div>
+
+    <!-- ====== 页面：游戏进行中 ====== -->
+    <div id="page-game-play" class="page">
+        <div class="game-top-bar">
+            <div class="game-word-display">
+                <span class="word-label">👀 鼠标悬停偷看词语</span>
+                <div class="word-cover-wrap">
+                    <span id="word-display" class="word-text">——</span>
+                    <span class="word-cover">❓ 戳我揭晓 ❓</span>
+                </div>
+            </div>
+            <div class="game-timer">
+                <span class="timer-icon">⏱️</span>
+                <span id="timer-display" class="timer-text">90</span>
+                <span class="timer-unit">秒</span>
+            </div>
+            <div class="game-hint-count">
+                <span>💡 <span id="hint-count">1</span>/3</span>
+                <button id="btn-hint" class="btn-tiny">使用提示</button>
+            </div>
+        </div>
+        <div class="game-canvas-area">
+            <canvas id="draw-canvas"></canvas>
+        </div>
+        <div class="game-toolbar">
+            <div class="tool-group">
+                <button class="btn-tool active" data-tool="brush" title="画笔">
+                    <svg viewBox="0 0 24 24" width="22" height="22"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 5.63c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" fill="currentColor"/></svg>
+                </button>
+                <button class="btn-tool" data-tool="eraser" title="橡皮擦">
+                    <svg viewBox="0 0 24 24" width="22" height="22"><path d="M15.14 3c-.51 0-1.02.2-1.41.59L2.59 14.73c-.78.78-.78 2.05 0 2.83l5.98 5.98c.78.78 2.05.78 2.83 0L22.41 12.7c.39-.39.59-.9.59-1.41V5c0-1.1-.9-2-2-2h-5.86zM7.57 19.36l-2.83-2.83 7.78-7.78 2.83 2.83-7.78 7.78z" fill="currentColor"/></svg>
+                </button>
+            </div>
+            <div class="tool-group colors">
+                <div class="color-picker-wrap">
+                    <input type="color" id="color-picker" value="#2c2c2c" title="自定义颜色" />
+                </div>
+                <div id="color-presets" class="color-presets">
+                    <span class="color-swatch active" style="background:#2c2c2c" data-color="#2c2c2c"></span>
+                    <span class="color-swatch" style="background:#c0392b" data-color="#c0392b"></span>
+                    <span class="color-swatch" style="background:#e67e22" data-color="#e67e22"></span>
+                    <span class="color-swatch" style="background:#f1c40f" data-color="#f1c40f"></span>
+                    <span class="color-swatch" style="background:#27ae60" data-color="#27ae60"></span>
+                    <span class="color-swatch" style="background:#2980b9" data-color="#2980b9"></span>
+                    <span class="color-swatch" style="background:#8e44ad" data-color="#8e44ad"></span>
+                    <span class="color-swatch" style="background:#e84393" data-color="#e84393"></span>
+                </div>
+            </div>
+            <div class="tool-group">
+                <button class="btn-tool" id="btn-undo" title="撤销">
+                    <svg viewBox="0 0 24 24" width="22" height="22"><path d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z" fill="currentColor"/></svg>
+                </button>
+                <button class="btn-tool" id="btn-clear" title="清空画布">
+                    <svg viewBox="0 0 24 24" width="22" height="22"><path d="M19 4h-3.5l-1-1h-5l-1 1H5v2h14V4zM6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12z" fill="currentColor"/></svg>
+                </button>
+                <label class="btn-tool" title="画笔大小">
+                    <svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>
+                    <input type="range" id="brush-size" min="2" max="40" value="6" class="size-slider" />
+                </label>
+            </div>
+            <div class="tool-group actions">
+                <button id="btn-reveal" class="btn-handdrawn small">揭晓答案</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====== 页面：答案揭晓 ====== -->
+    <div id="page-reveal" class="page">
+        <div class="reveal-card">
+            <div class="washi-tape center"></div>
+            <h2 class="reveal-title">✧ 答案揭晓 ✧</h2>
+            <div class="reveal-answer-area">
+                <canvas id="reveal-canvas" class="reveal-canvas"></canvas>
+            </div>
+            <div class="reveal-word-box">
+                <span class="reveal-label">正确答案</span>
+                <span id="reveal-word" class="reveal-word">——</span>
+            </div>
+            <div class="reveal-comment">
+                <textarea id="reveal-comment" class="diary-input" placeholder="✎ 给这幅画写句话吧…" rows="2"></textarea>
+            </div>
+            <div class="reveal-buttons">
+                <button id="btn-save-drawing" class="btn-handdrawn primary">
+                    <span class="btn-icon">💾</span> 保存画作
+                </button>
+                <button id="btn-next-round" class="btn-handdrawn">
+                    <span class="btn-icon">🔄</span> 下一轮
+                </button>
+                <button class="btn-handdrawn" data-page="home">
+                    <span class="btn-icon">🏠</span> 返回首页
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====== 页面：自由绘画 ====== -->
+    <div id="page-freedraw" class="page">
+        <div class="page-header">
+            <button class="btn-back" data-page="home">← 返回</button>
+            <h2>🎨 自由绘画</h2>
+            <button id="fd-save" class="btn-handdrawn small">💾 保存</button>
+        </div>
+        <div class="game-canvas-area">
+            <canvas id="fd-canvas"></canvas>
+        </div>
+        <div class="game-toolbar">
+            <div class="tool-group">
+                <button class="btn-tool active" data-tool="brush" data-ctx="fd" title="画笔">
+                    <svg viewBox="0 0 24 24" width="22" height="22"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 5.63c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" fill="currentColor"/></svg>
+                </button>
+                <button class="btn-tool" data-tool="eraser" data-ctx="fd" title="橡皮擦">
+                    <svg viewBox="0 0 24 24" width="22" height="22"><path d="M15.14 3c-.51 0-1.02.2-1.41.59L2.59 14.73c-.78.78-.78 2.05 0 2.83l5.98 5.98c.78.78 2.05.78 2.83 0L22.41 12.7c.39-.39.59-.9.59-1.41V5c0-1.1-.9-2-2-2h-5.86zM7.57 19.36l-2.83-2.83 7.78-7.78 2.83 2.83-7.78 7.78z" fill="currentColor"/></svg>
+                </button>
+            </div>
+            <div class="tool-group colors">
+                <div class="color-picker-wrap">
+                    <input type="color" id="fd-color-picker" value="#2c2c2c" title="自定义颜色" />
+                </div>
+                <div id="fd-color-presets" class="color-presets">
+                    <span class="color-swatch active" style="background:#2c2c2c" data-color="#2c2c2c"></span>
+                    <span class="color-swatch" style="background:#c0392b" data-color="#c0392b"></span>
+                    <span class="color-swatch" style="background:#e67e22" data-color="#e67e22"></span>
+                    <span class="color-swatch" style="background:#f1c40f" data-color="#f1c40f"></span>
+                    <span class="color-swatch" style="background:#27ae60" data-color="#27ae60"></span>
+                    <span class="color-swatch" style="background:#2980b9" data-color="#2980b9"></span>
+                    <span class="color-swatch" style="background:#8e44ad" data-color="#8e44ad"></span>
+                    <span class="color-swatch" style="background:#e84393" data-color="#e84393"></span>
+                </div>
+            </div>
+            <div class="tool-group">
+                <button class="btn-tool" data-ctx="fd" id="fd-undo" title="撤销">
+                    <svg viewBox="0 0 24 24" width="22" height="22"><path d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z" fill="currentColor"/></svg>
+                </button>
+                <button class="btn-tool" data-ctx="fd" id="fd-clear" title="清空画布">
+                    <svg viewBox="0 0 24 24" width="22" height="22"><path d="M19 4h-3.5l-1-1h-5l-1 1H5v2h14V4zM6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12z" fill="currentColor"/></svg>
+                </button>
+                <label class="btn-tool" title="画笔大小">
+                    <svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>
+                    <input type="range" id="fd-brush-size" min="2" max="40" value="6" class="size-slider" />
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====== 页面：画廊 / 画作展览 ====== -->
+    <div id="page-gallery" class="page">
+        <div class="page-header">
+            <button class="btn-back" data-page="home">← 返回</button>
+            <h2>🖼️ 画作展览</h2>
+            <button id="gallery-delete-all" class="btn-handdrawn small danger">🗑️ 清空</button>
+        </div>
+        <div class="gallery-stats">
+            <span>共 <span id="gallery-count">0</span> 幅画作</span>
+            <span>|</span>
+            <span>📅 最新保存</span>
+        </div>
+        <div id="gallery-grid" class="gallery-grid">
+            <!-- 动态渲染 -->
+        </div>
+    </div>
+
+    <!-- ====== 模态：画作大图预览 ====== -->
+    <div id="modal-preview" class="modal hidden">
+        <div class="modal-overlay"></div>
+        <div class="modal-content preview-modal">
+            <div class="prem-bar">
+                <span id="prem-title" class="prem-title"></span>
+                <button id="prem-close" class="btn-close">✕</button>
+            </div>
+            <div class="prem-img-wrap">
+                <img id="prem-image" src="" alt="画作预览" />
+            </div>
+            <div class="prem-comment" id="prem-comment"></div>
+            <div class="prem-buttons">
+                <button id="prem-download" class="btn-handdrawn small">📥 下载</button>
+                <button id="prem-delete" class="btn-handdrawn small danger">🗑️ 删除</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====== 模态：保存成功提示 ====== -->
+    <div id="modal-toast" class="modal hidden">
+        <div class="modal-overlay"></div>
+        <div class="modal-content toast-modal">
+            <div class="toast-icon">✅</div>
+            <div class="toast-text" id="toast-text">保存成功！</div>
+        </div>
+    </div>
+
+    <!-- ====== 模态：确认对话框 ====== -->
+    <div id="modal-confirm" class="modal hidden">
+        <div class="modal-overlay"></div>
+        <div class="modal-content confirm-modal">
+            <div class="confirm-icon">🤔</div>
+            <div class="confirm-text" id="confirm-text">确定要删除吗？</div>
+            <div class="confirm-buttons">
+                <button id="confirm-yes" class="btn-handdrawn small danger">确定</button>
+                <button id="confirm-no" class="btn-handdrawn small">取消</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="js/drawing.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
+

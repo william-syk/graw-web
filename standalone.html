@@ -1,0 +1,1970 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>你画我猜 · 手账日记</title>
+    <!-- Google Fonts – 手绘风格 & 中文友好 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&family=ZCOOL+KuaiLe&family=Ma+Shan+Zheng&display=swap" rel="stylesheet" />
+    <style>
+﻿/* ============================================================
+   你画我猜 · 手账日记风 UI
+   手绘、简约、像在日记本上涂鸦一样
+   ============================================================ */
+
+/* --- CSS Variables --- */
+:root {
+    --paper: #faf3e0;
+    --paper-dark: #f0e6cc;
+    --ink: #2c2c2c;
+    --ink-light: #6b5b4e;
+    --accent: #d4a373;
+    --accent-light: #fae1c3;
+    --accent-dark: #b5835a;
+    --warm-pink: #e8a0bf;
+    --warm-green: #a3c9a3;
+    --warm-blue: #89b5d4;
+    --shadow: rgba(0,0,0,0.08);
+    --font-hand: 'Caveat', 'Ma Shan Zheng', cursive;
+    --font-chinese: 'ZCOOL KuaiLe', 'Ma Shan Zheng', 'PingFang SC', cursive;
+    --border-sketch: 2px solid var(--ink);
+    --border-sketch-dashed: 2px dashed var(--ink-light);
+    --radius: 4px;
+}
+
+/* --- Reset & Base --- */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: var(--font-chinese);
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* --- Notebook Background --- */
+.notebook-bg {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background:
+        repeating-linear-gradient(
+            transparent,
+            transparent 27px,
+            rgba(180, 200, 220, 0.20) 27px,
+            rgba(180, 200, 220, 0.20) 28px
+        );
+}
+
+#app {
+    position: relative;
+    z-index: 1;
+    max-width: 1000px;
+    margin: 0 auto;
+    min-height: 100vh;
+}
+
+/* ============================================================
+   PAGE ROUTING – 用 .active 控制显示
+   重要：所有 .page 默认隐藏，只有 .active 才显示
+   ============================================================ */
+.page {
+    display: none !important;
+    padding: 20px;
+    animation: fadeIn 0.35s ease;
+}
+.page.active {
+    display: block !important;
+}
+#page-home.active {
+    display: flex !important;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ============================================================
+   HOME PAGE
+   ============================================================ */
+#page-home {
+    min-height: 100vh;
+    display: none;
+    align-items: center;
+    justify-content: center;
+}
+.home-content {
+    position: relative;
+    text-align: center;
+    padding: 60px 40px;
+    max-width: 520px;
+}
+.washi-tape {
+    position: absolute;
+    width: 80px;
+    height: 22px;
+    background: repeating-linear-gradient(
+        90deg,
+        transparent 0px, transparent 5px,
+        rgba(212, 163, 115, 0.50) 5px, rgba(212, 163, 115, 0.50) 7px,
+        transparent 7px, transparent 12px,
+        rgba(212, 163, 115, 0.55) 12px, rgba(212, 163, 115, 0.55) 14px
+    );
+    opacity: 0.7;
+    transform: rotate(-2deg);
+}
+.washi-tape.left { top: 10px; left: -10px; transform: rotate(-5deg); }
+.washi-tape.right { top: 10px; right: -10px; transform: rotate(3deg); }
+.washi-tape.center { top: -6px; left: 50%; margin-left: -40px; transform: rotate(-1deg); }
+
+.home-title {
+    font-family: var(--font-hand);
+    font-size: 3.8rem;
+    color: var(--ink);
+    line-height: 1.2;
+    margin-bottom: 8px;
+    letter-spacing: 2px;
+    text-shadow: 3px 3px 0 var(--accent-light);
+    position: relative;
+}
+.home-title::after {
+    content: '';
+    display: block;
+    width: 70%;
+    height: 3px;
+    margin: 10px auto 0;
+    background: var(--accent);
+    border-radius: 2px;
+    opacity: 0.5;
+}
+.home-subtitle {
+    font-family: var(--font-hand);
+    font-size: 1.2rem;
+    color: var(--ink-light);
+    margin-bottom: 28px;
+}
+.home-sticker {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    margin-bottom: 32px;
+}
+.sticker-emoji {
+    font-size: 2.2rem;
+    display: inline-block;
+    animation: bounce 2s ease-in-out infinite;
+}
+.sticker-emoji:nth-child(2) { animation-delay: 0.3s; }
+.sticker-emoji:nth-child(3) { animation-delay: 0.6s; }
+@keyframes bounce {
+    0%,100% { transform: translateY(0) rotate(0deg); }
+    50%     { transform: translateY(-6px) rotate(5deg); }
+}
+
+.home-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    align-items: center;
+}
+.home-footer-note {
+    margin-top: 36px;
+    font-family: var(--font-hand);
+    font-size: 1rem;
+    color: var(--ink-light);
+    opacity: 0.7;
+}
+
+/* ============================================================
+   BUTTONS – 手绘风按钮
+   ============================================================ */
+.btn-handdrawn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px 28px;
+    border: var(--border-sketch);
+    border-radius: var(--radius);
+    background: rgba(255,255,255,0.7);
+    font-family: var(--font-chinese);
+    font-size: 1.1rem;
+    color: var(--ink);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    position: relative;
+    box-shadow: 3px 3px 0 var(--shadow);
+    text-decoration: none;
+    line-height: 1.4;
+    min-width: 150px;
+}
+.btn-handdrawn:hover {
+    background: var(--accent-light);
+    transform: translate(-1px, -1px);
+    box-shadow: 5px 5px 0 rgba(0,0,0,0.1);
+}
+.btn-handdrawn:active {
+    transform: translate(1px, 1px);
+    box-shadow: 1px 1px 0 var(--shadow);
+}
+.btn-handdrawn.primary {
+    background: var(--accent-light);
+    border-color: var(--accent-dark);
+}
+.btn-handdrawn.primary:hover {
+    background: #f5d5b0;
+}
+.btn-handdrawn.small {
+    padding: 6px 16px;
+    font-size: 0.95rem;
+    min-width: auto;
+}
+.btn-handdrawn.danger {
+    border-color: #c0392b;
+    color: #c0392b;
+}
+.btn-handdrawn.danger:hover {
+    background: #fde8e8;
+}
+.btn-icon {
+    font-size: 1.2rem;
+}
+
+/* --- Back button --- */
+.btn-back {
+    background: none;
+    border: none;
+    font-family: var(--font-chinese);
+    font-size: 1rem;
+    color: var(--ink-light);
+    cursor: pointer;
+    padding: 4px 8px;
+    border-bottom: 2px dashed transparent;
+    transition: all 0.15s;
+}
+.btn-back:hover {
+    border-bottom-color: var(--accent);
+    color: var(--ink);
+}
+
+/* --- Page Header --- */
+.page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: var(--border-sketch-dashed);
+}
+.page-header h2 {
+    font-family: var(--font-hand);
+    font-size: 1.8rem;
+}
+/* ============================================================
+   SETUP CARD
+   ============================================================ */
+.setup-card {
+    background: rgba(255,255,255,0.6);
+    border: var(--border-sketch);
+    border-radius: 8px;
+    padding: 28px 24px;
+    max-width: 520px;
+    margin: 40px auto;
+    box-shadow: 4px 4px 0 var(--shadow);
+}
+.setup-section {
+    margin-bottom: 22px;
+}
+.setup-label {
+    display: block;
+    font-size: 1rem;
+    margin-bottom: 8px;
+    color: var(--ink-light);
+}
+.btn-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.btn-chip {
+    padding: 5px 16px;
+    border: 1.5px solid var(--ink-light);
+    border-radius: 20px;
+    background: transparent;
+    font-family: var(--font-chinese);
+    font-size: 0.9rem;
+    color: var(--ink-light);
+    cursor: pointer;
+    transition: all 0.15s;
+}
+.btn-chip:hover {
+    border-color: var(--accent-dark);
+    color: var(--ink);
+}
+.btn-chip.active {
+    background: var(--accent-light);
+    border-color: var(--accent-dark);
+    color: var(--ink);
+}
+
+.setup-card > .btn-handdrawn {
+    margin-top: 10px;
+    width: 100%;
+}
+
+/* ============================================================
+   GAME PLAY
+   ============================================================ */
+.game-top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 16px;
+    background: rgba(255,255,255,0.6);
+    border: var(--border-sketch-dashed);
+    border-radius: 8px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+}
+.game-word-display {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+}
+.word-label {
+    font-size: 0.75rem;
+    color: var(--ink-light);
+    letter-spacing: 1px;
+}
+.word-text {
+    font-family: var(--font-hand);
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: 4px;
+}
+.game-timer {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 1.8rem;
+    font-family: var(--font-hand);
+    font-weight: 700;
+}
+.timer-text {
+    min-width: 40px;
+    text-align: center;
+}
+.timer-text.warning {
+    color: #c0392b;
+    animation: pulse 0.6s ease-in-out infinite alternate;
+}
+@keyframes pulse {
+    from { opacity: 1; }
+    to   { opacity: 0.4; }
+}
+.timer-unit { font-size: 1rem; color: var(--ink-light); }
+
+.game-hint-count {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.9rem;
+}
+
+.btn-tiny {
+    padding: 3px 10px;
+    border: 1.5px solid var(--ink-light);
+    border-radius: 12px;
+    background: transparent;
+    font-family: var(--font-chinese);
+    font-size: 0.8rem;
+    color: var(--ink-light);
+    cursor: pointer;
+    transition: all 0.15s;
+}
+.btn-tiny:hover {
+    background: var(--accent-light);
+    border-color: var(--accent-dark);
+}
+
+/* --- Canvas Area --- */
+.game-canvas-area {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    max-height: 60vh;
+    border: var(--border-sketch);
+    border-radius: 6px;
+    overflow: hidden;
+    background: #fffef7;
+    box-shadow: inset 0 0 20px rgba(0,0,0,0.03), 4px 4px 0 var(--shadow);
+    margin-bottom: 10px;
+}
+.game-canvas-area canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: crosshair;
+    touch-action: none;
+}
+
+/* --- Toolbar --- */
+.game-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 14px;
+    background: rgba(255,255,255,0.6);
+    border: var(--border-sketch-dashed);
+    border-radius: 8px;
+    flex-wrap: wrap;
+}
+.tool-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.btn-tool {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border: 1.5px solid var(--ink-light);
+    border-radius: 6px;
+    background: transparent;
+    color: var(--ink-light);
+    cursor: pointer;
+    transition: all 0.15s;
+    position: relative;
+}
+.btn-tool:hover {
+    background: var(--accent-light);
+    border-color: var(--accent-dark);
+    color: var(--ink);
+}
+.btn-tool.active {
+    background: var(--accent-light);
+    border-color: var(--accent-dark);
+    color: var(--ink);
+    box-shadow: inset 0 0 0 1px var(--accent-dark);
+}
+
+/* --- 词语遮罩 hover 揭晓 --- */
+.word-cover-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    min-width: 100px;
+    min-height: 48px;
+}
+.word-cover {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--paper-dark);
+    font-family: var(--font-hand);
+    font-size: 1.1rem;
+    color: var(--ink-light);
+    border: 2px dashed var(--accent);
+    border-radius: 10px;
+    letter-spacing: 2px;
+    transition: opacity 0.35s ease, transform 0.35s ease;
+    z-index: 2;
+    user-select: none;
+    white-space: nowrap;
+    padding: 0 12px;
+}
+.word-cover-wrap:hover .word-cover {
+    opacity: 0;
+    transform: scale(0.85) rotate(-3deg);
+    pointer-events: none;
+}
+.word-cover-wrap:hover .word-text {
+    opacity: 1;
+}
+.word-text {
+    opacity: 0;
+    transition: opacity 0.4s ease 0.1s;
+}
+
+
+/* --- Color presets --- */
+.color-picker-wrap {
+    position: relative;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 2px dashed var(--ink-light);
+    flex-shrink: 0;
+}
+.color-picker-wrap input[type="color"] {
+    position: absolute;
+    inset: -4px;
+    width: calc(100% + 8px);
+    height: calc(100% + 8px);
+    border: none;
+    cursor: pointer;
+    padding: 0;
+}
+.color-presets {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+}
+.color-swatch {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1.5px solid transparent;
+    cursor: pointer;
+    transition: all 0.15s;
+    flex-shrink: 0;
+}
+.color-swatch:hover {
+    transform: scale(1.2);
+    border-color: var(--ink);
+}
+.color-swatch.active {
+    border-color: var(--ink);
+    box-shadow: 0 0 0 1.5px var(--paper);
+}
+
+/* --- Size slider --- */
+.size-slider {
+    width: 60px;
+    height: 4px;
+    -webkit-appearance: none;
+    appearance: none;
+    background: var(--accent);
+    border-radius: 2px;
+    outline: none;
+    vertical-align: middle;
+}
+.size-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    cursor: pointer;
+}
+
+/* ============================================================
+   REVEAL PAGE
+   ============================================================ */
+.reveal-card {
+    position: relative;
+    max-width: 600px;
+    margin: 30px auto;
+    padding: 40px 28px 28px;
+    background: rgba(255,255,255,0.7);
+    border: var(--border-sketch);
+    border-radius: 8px;
+    text-align: center;
+    box-shadow: 4px 4px 0 var(--shadow);
+}
+.reveal-title {
+    font-family: var(--font-hand);
+    font-size: 2rem;
+    margin-bottom: 20px;
+}
+.reveal-answer-area {
+    width: 100%;
+    aspect-ratio: 4/3;
+    max-height: 50vh;
+    border: var(--border-sketch-dashed);
+    border-radius: 6px;
+    overflow: hidden;
+    margin-bottom: 16px;
+}
+.reveal-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+.reveal-word-box {
+    margin: 12px 0;
+    padding: 10px 20px;
+    display: inline-block;
+    border: 2px dashed var(--accent);
+    border-radius: 8px;
+    background: var(--accent-light);
+}
+.reveal-label {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--ink-light);
+}
+.reveal-word {
+    font-family: var(--font-hand);
+    font-size: 2.4rem;
+    font-weight: 700;
+    letter-spacing: 6px;
+}
+.diary-input {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1.5px dashed var(--ink-light);
+    border-radius: 6px;
+    background: rgba(255,255,255,0.5);
+    font-family: var(--font-chinese);
+    font-size: 0.95rem;
+    color: var(--ink);
+    resize: vertical;
+    outline: none;
+    transition: border-color 0.2s;
+}
+.diary-input:focus {
+    border-color: var(--accent-dark);
+    border-style: solid;
+}
+.reveal-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    margin-top: 20px;
+}
+
+/* ============================================================
+   GALLERY
+   ============================================================ */
+.gallery-stats {
+    text-align: center;
+    margin-bottom: 18px;
+    font-family: var(--font-hand);
+    font-size: 1.1rem;
+    color: var(--ink-light);
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+}
+.gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 18px;
+    padding: 4px;
+}
+.gallery-item {
+    position: relative;
+    aspect-ratio: 4/3;
+    border: var(--border-sketch);
+    border-radius: 6px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 3px 3px 0 var(--shadow);
+    background: #fffef7;
+}
+.gallery-item:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 rgba(0,0,0,0.1);
+}
+.gallery-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+.gallery-item-overlay {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 8px 10px;
+    background: linear-gradient(transparent, rgba(0,0,0,0.5));
+    color: #fff;
+    font-size: 0.8rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+.gallery-item:hover .gallery-item-overlay {
+    opacity: 1;
+}
+.gallery-empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--ink-light);
+    font-family: var(--font-hand);
+    font-size: 1.4rem;
+}
+.gallery-empty .empty-icon {
+    font-size: 3rem;
+    display: block;
+    margin-bottom: 12px;
+}
+
+/* ============================================================
+   MODAL
+   ============================================================ */
+.modal {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.modal.hidden {
+    display: none !important;
+}
+.modal-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+}
+.modal-content {
+    position: relative;
+    max-width: 90vw;
+    max-height: 90vh;
+    animation: modalIn 0.25s ease;
+}
+@keyframes modalIn {
+    from { opacity: 0; transform: scale(0.92) translateY(10px); }
+    to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* Preview Modal */
+.preview-modal {
+    background: var(--paper);
+    border: var(--border-sketch);
+    border-radius: 10px;
+    padding: 20px;
+    width: 600px;
+    max-width: 95vw;
+    box-shadow: 6px 6px 0 var(--shadow);
+}
+.prem-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+}
+.prem-title {
+    font-family: var(--font-hand);
+    font-size: 1.3rem;
+    font-weight: 700;
+}
+.btn-close {
+    background: none;
+    border: none;
+    font-size: 1.4rem;
+    cursor: pointer;
+    color: var(--ink-light);
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    transition: all 0.15s;
+}
+.btn-close:hover {
+    background: var(--accent-light);
+    color: var(--ink);
+}
+.prem-img-wrap {
+    width: 100%;
+    max-height: 55vh;
+    overflow: hidden;
+    border: var(--border-sketch-dashed);
+    border-radius: 6px;
+    background: #fffef7;
+}
+.prem-img-wrap img {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+.prem-comment {
+    margin: 12px 0;
+    padding: 8px 12px;
+    font-size: 0.95rem;
+    color: var(--ink-light);
+    font-style: italic;
+    border-left: 3px solid var(--accent);
+}
+.prem-comment:empty {
+    display: none;
+}
+.prem-buttons {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+}
+
+/* Toast Modal */
+.toast-modal {
+    background: var(--paper);
+    border: var(--border-sketch);
+    border-radius: 10px;
+    padding: 30px 40px;
+    text-align: center;
+    box-shadow: 6px 6px 0 var(--shadow);
+}
+.toast-icon { font-size: 2.5rem; margin-bottom: 8px; }
+.toast-text {
+    font-family: var(--font-chinese);
+    font-size: 1.1rem;
+}
+
+/* Confirm Modal */
+.confirm-modal {
+    background: var(--paper);
+    border: var(--border-sketch);
+    border-radius: 10px;
+    padding: 30px 36px;
+    text-align: center;
+    box-shadow: 6px 6px 0 var(--shadow);
+}
+.confirm-icon { font-size: 2.5rem; margin-bottom: 8px; }
+.confirm-text { font-size: 1.1rem; margin-bottom: 18px; }
+.confirm-buttons { display: flex; gap: 12px; justify-content: center; }
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 600px) {
+    .home-title { font-size: 2.6rem; }
+    .game-top-bar { font-size: 0.85rem; padding: 8px 10px; }
+    .word-text { font-size: 1.4rem; }
+    .game-timer { font-size: 1.3rem; }
+    .gallery-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+    .game-toolbar { gap: 4px; padding: 8px; }
+    .btn-tool { width: 32px; height: 32px; }
+    .btn-handdrawn { padding: 8px 18px; font-size: 0.95rem; min-width: auto; }
+    .setup-card { padding: 20px 16px; }
+    .page { padding: 12px; }
+    .preview-modal { padding: 14px; }
+}
+
+/* ============================================================
+   SCROLLBAR STYLING — diary-style
+   ============================================================ */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: var(--paper-dark); }
+::-webkit-scrollbar-thumb {
+    background: var(--accent);
+    border-radius: 4px;
+    border: 1px solid var(--ink-light);
+}
+
+
+</style>
+</head>
+<body>
+
+<div id="app">
+    <!-- ====== 页面：首页 ====== -->
+    <div id="page-home" class="page active">
+        <div class="notebook-bg"></div>
+        <div class="home-content">
+            <div class="washi-tape left"></div>
+            <div class="washi-tape right"></div>
+            <h1 class="home-title">🎨 你画我猜</h1>
+            <p class="home-subtitle">—— 手账本上的小游戏 ——</p>
+            <div class="home-sticker">
+                <span class="sticker-emoji">✏️</span>
+                <span class="sticker-emoji">🖌️</span>
+                <span class="sticker-emoji">📝</span>
+            </div>
+            <div class="home-buttons">
+                <button class="btn-handdrawn" data-page="game-setup">
+                    <span class="btn-icon">🎯</span> 开始游戏
+                </button>
+                <button class="btn-handdrawn" data-page="freedraw">
+                    <span class="btn-icon">🎨</span> 自由绘画
+                </button>
+                <button class="btn-handdrawn" data-page="gallery">
+                    <span class="btn-icon">🖼️</span> 画作展览
+                </button>
+            </div>
+            <div class="home-footer-note">
+                <span>✎ 毕业设计 · 用画笔记录灵感</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====== 页面：游戏设置 ====== -->
+    <div id="page-game-setup" class="page">
+        <div class="page-header">
+            <button class="btn-back" data-page="home">← 返回</button>
+            <h2>🎯 游戏设置</h2>
+        </div>
+        <div class="setup-card">
+            <div class="setup-section">
+                <label class="setup-label">⏱️ 绘画时间</label>
+                <div class="btn-group">
+                    <button class="btn-chip" data-time="60">60秒</button>
+                    <button class="btn-chip active" data-time="90">90秒</button>
+                    <button class="btn-chip" data-time="120">120秒</button>
+                    <button class="btn-chip" data-time="180">180秒</button>
+                </div>
+            </div>
+            <div class="setup-section">
+                <label class="setup-label">📂 词语分类</label>
+                <div class="btn-group">
+                    <button class="btn-chip active" data-cat="mixed">混合</button>
+                    <button class="btn-chip" data-cat="animal">动物</button>
+                    <button class="btn-chip" data-cat="food">食物</button>
+                    <button class="btn-chip" data-cat="object">物品</button>
+                    <button class="btn-chip" data-cat="action">动作</button>
+                </div>
+            </div>
+            <div class="setup-section">
+                <label class="setup-label">💡 提示数量</label>
+                <div class="btn-group">
+                    <button class="btn-chip active" data-hint="1">1个</button>
+                    <button class="btn-chip" data-hint="2">2个</button>
+                    <button class="btn-chip" data-hint="3">3个</button>
+                </div>
+            </div>
+            <div class="setup-section">
+                <label class="setup-label">📝 词语难度</label>
+                <div class="btn-group">
+                    <button class="btn-chip active" data-diff="easy">简单</button>
+                    <button class="btn-chip" data-diff="medium">中等</button>
+                    <button class="btn-chip" data-diff="hard">困难</button>
+                </div>
+            </div>
+            <button class="btn-handdrawn primary" data-page="game-play">
+                <span class="btn-icon">🚀</span> 开始画画！
+            </button>
+        </div>
+    </div>
+
+    <!-- ====== 页面：游戏进行中 ====== -->
+    <div id="page-game-play" class="page">
+        <div class="game-top-bar">
+            <div class="game-word-display">
+                <span class="word-label">👀 鼠标悬停偷看词语</span>
+                <div class="word-cover-wrap">
+                    <span id="word-display" class="word-text">——</span>
+                    <span class="word-cover">❓ 戳我揭晓 ❓</span>
+                </div>
+            </div>
+            <div class="game-timer">
+                <span class="timer-icon">⏱️</span>
+                <span id="timer-display" class="timer-text">90</span>
+                <span class="timer-unit">秒</span>
+            </div>
+            <div class="game-hint-count">
+                <span>💡 <span id="hint-count">1</span>/3</span>
+                <button id="btn-hint" class="btn-tiny">使用提示</button>
+            </div>
+        </div>
+        <div class="game-canvas-area">
+            <canvas id="draw-canvas"></canvas>
+        </div>
+        <div class="game-toolbar">
+            <div class="tool-group">
+                <button class="btn-tool active" data-tool="brush" title="画笔">
+                    <svg viewBox="0 0 24 24" width="22" height="22"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 5.63c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" fill="currentColor"/></svg>
+                </button>
+                <button class="btn-tool" data-tool="eraser" title="橡皮擦">
+                    <svg viewBox="0 0 24 24" width="22" height="22"><path d="M15.14 3c-.51 0-1.02.2-1.41.59L2.59 14.73c-.78.78-.78 2.05 0 2.83l5.98 5.98c.78.78 2.05.78 2.83 0L22.41 12.7c.39-.39.59-.9.59-1.41V5c0-1.1-.9-2-2-2h-5.86zM7.57 19.36l-2.83-2.83 7.78-7.78 2.83 2.83-7.78 7.78z" fill="currentColor"/></svg>
+                </button>
+            </div>
+            <div class="tool-group colors">
+                <div class="color-picker-wrap">
+                    <input type="color" id="color-picker" value="#2c2c2c" title="自定义颜色" />
+                </div>
+                <div id="color-presets" class="color-presets">
+                    <span class="color-swatch active" style="background:#2c2c2c" data-color="#2c2c2c"></span>
+                    <span class="color-swatch" style="background:#c0392b" data-color="#c0392b"></span>
+                    <span class="color-swatch" style="background:#e67e22" data-color="#e67e22"></span>
+                    <span class="color-swatch" style="background:#f1c40f" data-color="#f1c40f"></span>
+                    <span class="color-swatch" style="background:#27ae60" data-color="#27ae60"></span>
+                    <span class="color-swatch" style="background:#2980b9" data-color="#2980b9"></span>
+                    <span class="color-swatch" style="background:#8e44ad" data-color="#8e44ad"></span>
+                    <span class="color-swatch" style="background:#e84393" data-color="#e84393"></span>
+                </div>
+            </div>
+            <div class="tool-group">
+                <button class="btn-tool" id="btn-undo" title="撤销">
+                    <svg viewBox="0 0 24 24" width="22" height="22"><path d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z" fill="currentColor"/></svg>
+                </button>
+                <button class="btn-tool" id="btn-clear" title="清空画布">
+                    <svg viewBox="0 0 24 24" width="22" height="22"><path d="M19 4h-3.5l-1-1h-5l-1 1H5v2h14V4zM6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12z" fill="currentColor"/></svg>
+                </button>
+                <label class="btn-tool" title="画笔大小">
+                    <svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>
+                    <input type="range" id="brush-size" min="2" max="40" value="6" class="size-slider" />
+                </label>
+            </div>
+            <div class="tool-group actions">
+                <button id="btn-reveal" class="btn-handdrawn small">揭晓答案</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====== 页面：答案揭晓 ====== -->
+    <div id="page-reveal" class="page">
+        <div class="reveal-card">
+            <div class="washi-tape center"></div>
+            <h2 class="reveal-title">✧ 答案揭晓 ✧</h2>
+            <div class="reveal-answer-area">
+                <canvas id="reveal-canvas" class="reveal-canvas"></canvas>
+            </div>
+            <div class="reveal-word-box">
+                <span class="reveal-label">正确答案</span>
+                <span id="reveal-word" class="reveal-word">——</span>
+            </div>
+            <div class="reveal-comment">
+                <textarea id="reveal-comment" class="diary-input" placeholder="✎ 给这幅画写句话吧…" rows="2"></textarea>
+            </div>
+            <div class="reveal-buttons">
+                <button id="btn-save-drawing" class="btn-handdrawn primary">
+                    <span class="btn-icon">💾</span> 保存画作
+                </button>
+                <button id="btn-next-round" class="btn-handdrawn">
+                    <span class="btn-icon">🔄</span> 下一轮
+                </button>
+                <button class="btn-handdrawn" data-page="home">
+                    <span class="btn-icon">🏠</span> 返回首页
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====== 页面：自由绘画 ====== -->
+    <div id="page-freedraw" class="page">
+        <div class="page-header">
+            <button class="btn-back" data-page="home">← 返回</button>
+            <h2>🎨 自由绘画</h2>
+            <button id="fd-save" class="btn-handdrawn small">💾 保存</button>
+        </div>
+        <div class="game-canvas-area">
+            <canvas id="fd-canvas"></canvas>
+        </div>
+        <div class="game-toolbar">
+            <div class="tool-group">
+                <button class="btn-tool active" data-tool="brush" data-ctx="fd" title="画笔">
+                    <svg viewBox="0 0 24 24" width="22" height="22"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 5.63c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" fill="currentColor"/></svg>
+                </button>
+                <button class="btn-tool" data-tool="eraser" data-ctx="fd" title="橡皮擦">
+                    <svg viewBox="0 0 24 24" width="22" height="22"><path d="M15.14 3c-.51 0-1.02.2-1.41.59L2.59 14.73c-.78.78-.78 2.05 0 2.83l5.98 5.98c.78.78 2.05.78 2.83 0L22.41 12.7c.39-.39.59-.9.59-1.41V5c0-1.1-.9-2-2-2h-5.86zM7.57 19.36l-2.83-2.83 7.78-7.78 2.83 2.83-7.78 7.78z" fill="currentColor"/></svg>
+                </button>
+            </div>
+            <div class="tool-group colors">
+                <div class="color-picker-wrap">
+                    <input type="color" id="fd-color-picker" value="#2c2c2c" title="自定义颜色" />
+                </div>
+                <div id="fd-color-presets" class="color-presets">
+                    <span class="color-swatch active" style="background:#2c2c2c" data-color="#2c2c2c"></span>
+                    <span class="color-swatch" style="background:#c0392b" data-color="#c0392b"></span>
+                    <span class="color-swatch" style="background:#e67e22" data-color="#e67e22"></span>
+                    <span class="color-swatch" style="background:#f1c40f" data-color="#f1c40f"></span>
+                    <span class="color-swatch" style="background:#27ae60" data-color="#27ae60"></span>
+                    <span class="color-swatch" style="background:#2980b9" data-color="#2980b9"></span>
+                    <span class="color-swatch" style="background:#8e44ad" data-color="#8e44ad"></span>
+                    <span class="color-swatch" style="background:#e84393" data-color="#e84393"></span>
+                </div>
+            </div>
+            <div class="tool-group">
+                <button class="btn-tool" data-ctx="fd" id="fd-undo" title="撤销">
+                    <svg viewBox="0 0 24 24" width="22" height="22"><path d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z" fill="currentColor"/></svg>
+                </button>
+                <button class="btn-tool" data-ctx="fd" id="fd-clear" title="清空画布">
+                    <svg viewBox="0 0 24 24" width="22" height="22"><path d="M19 4h-3.5l-1-1h-5l-1 1H5v2h14V4zM6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12z" fill="currentColor"/></svg>
+                </button>
+                <label class="btn-tool" title="画笔大小">
+                    <svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>
+                    <input type="range" id="fd-brush-size" min="2" max="40" value="6" class="size-slider" />
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====== 页面：画廊 / 画作展览 ====== -->
+    <div id="page-gallery" class="page">
+        <div class="page-header">
+            <button class="btn-back" data-page="home">← 返回</button>
+            <h2>🖼️ 画作展览</h2>
+            <button id="gallery-delete-all" class="btn-handdrawn small danger">🗑️ 清空</button>
+        </div>
+        <div class="gallery-stats">
+            <span>共 <span id="gallery-count">0</span> 幅画作</span>
+            <span>|</span>
+            <span>📅 最新保存</span>
+        </div>
+        <div id="gallery-grid" class="gallery-grid">
+            <!-- 动态渲染 -->
+        </div>
+    </div>
+
+    <!-- ====== 模态：画作大图预览 ====== -->
+    <div id="modal-preview" class="modal hidden">
+        <div class="modal-overlay"></div>
+        <div class="modal-content preview-modal">
+            <div class="prem-bar">
+                <span id="prem-title" class="prem-title"></span>
+                <button id="prem-close" class="btn-close">✕</button>
+            </div>
+            <div class="prem-img-wrap">
+                <img id="prem-image" src="" alt="画作预览" />
+            </div>
+            <div class="prem-comment" id="prem-comment"></div>
+            <div class="prem-buttons">
+                <button id="prem-download" class="btn-handdrawn small">📥 下载</button>
+                <button id="prem-delete" class="btn-handdrawn small danger">🗑️ 删除</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====== 模态：保存成功提示 ====== -->
+    <div id="modal-toast" class="modal hidden">
+        <div class="modal-overlay"></div>
+        <div class="modal-content toast-modal">
+            <div class="toast-icon">✅</div>
+            <div class="toast-text" id="toast-text">保存成功！</div>
+        </div>
+    </div>
+
+    <!-- ====== 模态：确认对话框 ====== -->
+    <div id="modal-confirm" class="modal hidden">
+        <div class="modal-overlay"></div>
+        <div class="modal-content confirm-modal">
+            <div class="confirm-icon">🤔</div>
+            <div class="confirm-text" id="confirm-text">确定要删除吗？</div>
+            <div class="confirm-buttons">
+                <button id="confirm-yes" class="btn-handdrawn small danger">确定</button>
+                <button id="confirm-no" class="btn-handdrawn small">取消</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+﻿/* ============================================================
+   drawing.js – Canvas 绘画引擎
+   支持画笔、橡皮擦、颜色、粗细、撤销、清空
+   ============================================================ */
+
+class DrawingCanvas {
+    /**
+     * @param {HTMLCanvasElement} canvas
+     * @param {object} opts
+     */
+    constructor(canvas, opts = {}) {
+        this.canvas = canvas;
+        this.ctx = canvas.getContext('2d');
+        this.color = opts.color || '#2c2c2c';
+        this.brushSize = opts.brushSize || 6;
+        this.tool = opts.tool || 'brush';   // 'brush' | 'eraser'
+        this.maxUndo = opts.maxUndo || 30;
+
+        this._drawing = false;
+        this._lastX = 0;
+        this._lastY = 0;
+        this._undoStack = [];
+        this._redoStack = [];
+        this._initResizeObserver = null;
+
+        this._setupCanvas();
+        this._bindEvents();
+    }
+
+    /* ---- 尺寸适配 ---- */
+    _setupCanvas() {
+        const rect = this.canvas.parentElement.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        const w = rect.width || this.canvas.parentElement.clientWidth || 600;
+        const h = rect.height || this.canvas.parentElement.clientHeight || 400;
+        this.canvas.width = w * dpr;
+        this.canvas.height = h * dpr;
+        this.canvas.style.width = w + 'px';
+        this.canvas.style.height = h + 'px';
+        this.ctx.scale(dpr, dpr);
+        this._w = w;
+        this._h = h;
+        this._dpr = dpr;
+
+        // default white bg
+        this.ctx.fillStyle = '#fffef7';
+        this.ctx.fillRect(0, 0, w, h);
+        this._saveState();
+    }
+
+    resize() {
+        // Save current image before resize
+        const oldData = this.canvas.toDataURL();
+        this._setupCanvas();
+        const img = new Image();
+        img.onload = () => {
+            this.ctx.drawImage(img, 0, 0, this._w, this._h);
+            this._saveState();
+        };
+        img.src = oldData;
+    }
+
+    /* ---- 事件绑定 ---- */
+    _bindEvents() {
+        const c = this.canvas;
+
+        const getPos = (e) => {
+            if (e.touches && e.touches.length > 0) {
+                return { x: e.touches[0].clientX, y: e.touches[0].clientY };
+            }
+            const rect = c.getBoundingClientRect();
+            return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+        };
+
+        const onStart = (e) => {
+            e.preventDefault();
+            const pos = getPos(e);
+            this._drawing = true;
+            this._lastX = pos.x;
+            this._lastY = pos.y;
+            // draw a dot
+            this.ctx.beginPath();
+            this.ctx.arc(pos.x, pos.y, (this.tool === 'eraser' ? this.brushSize * 0.6 : this.brushSize) / 2, 0, Math.PI * 2);
+            if (this.tool === 'eraser') {
+                this.ctx.fillStyle = '#fffef7';
+            } else {
+                this.ctx.fillStyle = this.color;
+            }
+            this.ctx.fill();
+        };
+
+        const onMove = (e) => {
+            e.preventDefault();
+            if (!this._drawing) return;
+            const pos = getPos(e);
+            this.ctx.beginPath();
+            this.ctx.moveTo(this._lastX, this._lastY);
+            this.ctx.lineTo(pos.x, pos.y);
+            this.ctx.lineCap = 'round';
+            this.ctx.lineJoin = 'round';
+            if (this.tool === 'eraser') {
+                this.ctx.strokeStyle = '#fffef7';
+                this.ctx.lineWidth = this.brushSize * 1.2;
+            } else {
+                this.ctx.strokeStyle = this.color;
+                this.ctx.lineWidth = this.brushSize;
+            }
+            this.ctx.stroke();
+            this._lastX = pos.x;
+            this._lastY = pos.y;
+        };
+
+        const onEnd = (e) => {
+            if (this._drawing) {
+                this._drawing = false;
+                this._saveState();
+            }
+        };
+
+        // Mouse
+        c.addEventListener('mousedown', onStart);
+        window.addEventListener('mousemove', onMove);
+        window.addEventListener('mouseup', onEnd);
+
+        // Touch
+        c.addEventListener('touchstart', onStart, { passive: false });
+        window.addEventListener('touchmove', onMove, { passive: false });
+        window.addEventListener('touchend', onEnd);
+
+        // Cleanup reference for external use
+        this._cleanup = () => {
+            c.removeEventListener('mousedown', onStart);
+            window.removeEventListener('mousemove', onMove);
+            window.removeEventListener('mouseup', onEnd);
+            c.removeEventListener('touchstart', onStart);
+            window.removeEventListener('touchmove', onMove);
+            window.removeEventListener('touchend', onEnd);
+        };
+    }
+
+    /* ---- 撤销栈 ---- */
+    _saveState() {
+        this._undoStack.push(this.canvas.toDataURL());
+        if (this._undoStack.length > this.maxUndo) {
+            this._undoStack.shift();
+        }
+        this._redoStack = [];
+    }
+
+    undo() {
+        if (this._undoStack.length <= 1) return;
+        this._redoStack.push(this._undoStack.pop());
+        this._loadState(this._undoStack[this._undoStack.length - 1]);
+    }
+
+    _loadState(dataUrl) {
+        const img = new Image();
+        img.onload = () => {
+            this.ctx.fillStyle = '#fffef7';
+            this.ctx.fillRect(0, 0, this._w, this._h);
+            this.ctx.drawImage(img, 0, 0, this._w, this._h);
+        };
+        img.src = dataUrl;
+    }
+
+    /* ---- 清空 ---- */
+    clear() {
+        this.ctx.fillStyle = '#fffef7';
+        this.ctx.fillRect(0, 0, this._w, this._h);
+        this._saveState();
+    }
+
+    /* ---- 设置 ---- */
+    setColor(color) {
+        this.color = color;
+        this.tool = 'brush';
+    }
+    setBrushSize(size) {
+        this.brushSize = Math.max(1, Math.min(80, size));
+    }
+    setTool(tool) {
+        this.tool = tool;
+    }
+
+    /* ---- 导出 ---- */
+    toDataURL(type = 'image/png', quality = 0.95) {
+        return this.canvas.toDataURL(type, quality);
+    }
+
+    /* ---- 清理 ---- */
+    destroy() {
+        if (this._cleanup) this._cleanup();
+        if (this._initResizeObserver) this._initResizeObserver.disconnect();
+    }
+}
+
+</script>
+<script>
+﻿/* ============================================================
+   app.js — 你画我猜 · 主应用逻辑
+   词库、页面路由、游戏流程、画廊管理
+   ============================================================ */
+
+/* ============================================================
+   1. 词库
+   ============================================================ */
+const WORD_BANK = {
+    animal: {
+        easy:   ['猫', '狗', '鱼', '鸟', '兔', '鸡', '鸭', '牛', '羊', '马', '猪', '鼠', '虫', '蛙', '蜂', '龟', '龙', '蛇', '鹿', '熊'],
+        medium: ['熊猫', '老虎', '狮子', '长颈鹿', '大象', '孔雀', '海豚', '企鹅', '蜗牛', '蝴蝶', '螃蟹', '刺猬', '松鼠', '鹦鹉', '老鹰', '鲨鱼', '鲸鱼', '骆驼', '斑马', '袋鼠'],
+        hard:   ['变色龙', '啄木鸟', '萤火虫', '猫头鹰', '北极熊', '树袋熊', '火烈鸟', '独角兽', '食蚁兽', '穿山甲']
+    },
+    food: {
+        easy:   ['苹果', '香蕉', '西瓜', '蛋', '米', '面', '茶', '糖', '盐', '冰', '奶', '蜜', '豆', '瓜', '枣', '梨', '桃', '橘', '莓', '虾'],
+        medium: ['冰淇淋', '巧克力', '汉堡包', '三明治', '寿司', '披萨', '蛋糕', '月饼', '饺子', '粽子', '火锅', '面条', '包子', '油条', '豆浆', '麻辣烫', '烧烤', '糖葫芦', '棉花糖', '棒棒糖'],
+        hard:   ['提拉米苏', '佛跳墙', '北京烤鸭', '东坡肉', '宫保鸡丁', '意大利面', '马卡龙', '牛油果', '榴莲酥', '珍珠奶茶']
+    },
+    object: {
+        easy:   ['书', '笔', '纸', '伞', '灯', '钟', '镜', '锁', '扇', '杯', '碗', '盘', '瓶', '盒', '袋', '帽', '鞋', '袜', '戒', '梳'],
+        medium: ['手机', '电脑', '眼镜', '钥匙', '闹钟', '花瓶', '灯笼', '雨伞', '吉他', '钢琴', '相机', '望远镜', '指南针', '地球仪', '地图', '信封', '蜡烛', '枕头', '毛巾', '风筝'],
+        hard:   ['留声机', '打字机', '缝纫机', '望远镜', '显微镜', '降落伞', '万花筒', '八音盒', '水晶球', '沙漏']
+    },
+    action: {
+        easy:   ['跑', '跳', '走', '坐', '站', '飞', '游', '唱', '笑', '哭', '吃', '喝', '睡', '看', '听', '写', '画', '踢', '打', '抱'],
+        medium: ['跳舞', '游泳', '滑雪', '钓鱼', '骑车', '划船', '登山', '野餐', '摄影', '弹琴', '画画', '读书', '写信', '潜水', '冲浪', '打伞', '跳绳', '踢毽子', '放风筝', '荡秋千'],
+        hard:   ['蹦极', '攀岩', '跳伞', '魔术', '杂技', '烹饪', '插花', '陶艺', '雕刻', '刺绣']
+    }
+};
+
+/* ============================================================
+   2. 状态管理
+   ============================================================ */
+const STATE = {
+    drawTime: 90,
+    category: 'mixed',
+    hintCount: 1,
+    difficulty: 'easy',
+    currentWord: '',
+    currentCategory: '',
+    hintsUsed: 0,
+    timeLeft: 0,
+    timerInterval: null,
+    isPlaying: false,
+    gameCanvas: null,
+    fdCanvas: null,
+    savedDrawingData: null,
+    savedComment: '',
+    canvasReady: false,
+    fdCanvasReady: false,
+};
+
+/* ============================================================
+   3. 页面路由（含 Canvas 尺寸自适应）
+   ============================================================ */
+function showPage(pageId) {
+    console.log("showPage:", pageId);
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    const target = document.getElementById('page-' + pageId);
+    if (target) {
+        target.classList.add('active');
+        window.scrollTo(0, 0);
+    } else {
+        console.warn("Page not found: page-" + pageId);
+    }
+    // Canvas 自适应
+    if (pageId === 'game-play' && STATE.gameCanvas) {
+        requestAnimationFrame(() => { STATE.gameCanvas.resize(); });
+    }
+    if (pageId === 'freedraw' && STATE.fdCanvas) {
+        requestAnimationFrame(() => { STATE.fdCanvas.resize(); });
+    }
+    if (pageId === 'home') { stopTimer(); STATE.isPlaying = false; }
+    if (pageId === 'gallery') { renderGallery(); }
+}
+
+/* ============================================================
+   4. Toast / Confirm 弹窗
+   ============================================================ */
+function showToast(text, duration) {
+    const modal = document.getElementById('modal-toast');
+    if (!modal) return;
+    document.getElementById('toast-text').textContent = text;
+    modal.classList.remove('hidden');
+    clearTimeout(modal._toastTimer);
+    modal._toastTimer = setTimeout(() => modal.classList.add('hidden'), duration || 1800);
+}
+
+function showConfirm(text) {
+    return new Promise((resolve) => {
+        const modal = document.getElementById('modal-confirm');
+        if (!modal) { resolve(false); return; }
+        document.getElementById('confirm-text').textContent = text;
+        modal.classList.remove('hidden');
+        const yes = document.getElementById('confirm-yes');
+        const no = document.getElementById('confirm-no');
+        const cleanup = () => {
+            modal.classList.add('hidden');
+            yes.removeEventListener('click', onYes);
+            no.removeEventListener('click', onNo);
+        };
+        const onYes = () => { cleanup(); resolve(true); };
+        const onNo  = () => { cleanup(); resolve(false); };
+        yes.addEventListener('click', onYes);
+        no.addEventListener('click', onNo);
+    });
+}
+
+/* ============================================================
+   5. 计时器
+   ============================================================ */
+function startTimer(seconds, onTick, onEnd) {
+    stopTimer();
+    STATE.timeLeft = seconds;
+    STATE.timerInterval = setInterval(() => {
+        STATE.timeLeft--;
+        if (onTick) onTick(STATE.timeLeft);
+        if (STATE.timeLeft <= 0) {
+            stopTimer();
+            if (onEnd) onEnd();
+        }
+    }, 1000);
+}
+
+function stopTimer() {
+    if (STATE.timerInterval) {
+        clearInterval(STATE.timerInterval);
+        STATE.timerInterval = null;
+    }
+}
+
+/* ============================================================
+   6. 词语抽取
+   ============================================================ */
+function pickWord(category, difficulty) {
+    let pool = [];
+    if (category === 'mixed') {
+        const cats = ['animal', 'food', 'object', 'action'];
+        cats.forEach(c => {
+            const words = WORD_BANK[c][difficulty] || [];
+            pool = pool.concat(words);
+        });
+    } else {
+        pool = WORD_BANK[category]?.[difficulty] || [];
+    }
+    if (pool.length === 0) {
+        pool = ['猫', '狗', '鱼', '鸟', '花', '树', '山', '云', '月', '星'];
+    }
+    const idx = Math.floor(Math.random() * pool.length);
+    const word = pool[idx];
+    let actualCat = category;
+    if (category === 'mixed') {
+        for (const c of ['animal', 'food', 'object', 'action']) {
+            if ((WORD_BANK[c][difficulty] || []).includes(word)) {
+                actualCat = c;
+                break;
+            }
+        }
+    }
+    return { word, category: actualCat };
+}
+
+/* ============================================================
+   7. 画廊
+   ============================================================ */
+const GALLERY_KEY = 'drawguess_gallery';
+
+function getGallery() {
+    try {
+        return JSON.parse(localStorage.getItem(GALLERY_KEY)) || [];
+    } catch { return []; }
+}
+
+function saveToGallery(dataUrl, word, comment) {
+    try {
+        const gallery = getGallery();
+        const entry = {
+            id: Date.now() + '_' + Math.random().toString(36).slice(2, 8),
+            dataUrl,
+            word,
+            comment: comment || '',
+            date: new Date().toLocaleString('zh-CN'),
+            timestamp: Date.now()
+        };
+        gallery.unshift(entry);
+        localStorage.setItem(GALLERY_KEY, JSON.stringify(gallery));
+        return entry;
+    } catch (e) {
+        showToast('存储空间不足，请删除一些旧画作');
+        return null;
+    }
+}
+
+function deleteFromGallery(id) {
+    const gallery = getGallery().filter(e => e.id !== id);
+    localStorage.setItem(GALLERY_KEY, JSON.stringify(gallery));
+}
+
+function clearGallery() {
+    localStorage.removeItem(GALLERY_KEY);
+}
+
+/* ============================================================
+   8. 渲染画廊
+   ============================================================ */
+function renderGallery() {
+    const grid = document.getElementById('gallery-grid');
+    const count = document.getElementById('gallery-count');
+    if (!grid) return;
+    const items = getGallery();
+    count.textContent = items.length;
+    if (items.length === 0) {
+        grid.innerHTML = '<div class="gallery-empty"><span class="empty-icon">🖼️</span>还没有画作呢，快去创作吧！</div>';
+        return;
+    }
+    grid.innerHTML = items.map(item => `
+        <div class="gallery-item" data-id="${item.id}">
+            <img src="${item.dataUrl}" alt="${item.word}" loading="lazy" />
+            <div class="gallery-item-overlay">
+                <span>${item.word || '自由创作'}</span>
+                <span>${item.date || ''}</span>
+            </div>
+        </div>
+    `).join('');
+}
+
+/* ============================================================
+   9. 绑定工具按钮与画板实例
+   ============================================================ */
+function initToolControls(drawing, pageId) {
+    const page = document.getElementById(pageId);
+    if (!page) { console.warn("Tool controls page not found:", pageId); return; }
+
+    const colorPicker = page.querySelector('.color-picker-wrap input[type="color"]');
+    const presets = page.querySelector('.color-presets');
+    const brushSize = page.querySelector('.size-slider');
+    const undoBtn = page.querySelector('[id$="undo"]');
+    const clearBtn = page.querySelector('[id$="clear"]');
+
+    if (!colorPicker || !presets) return;
+
+    // 颜色预设
+    presets.querySelectorAll('.color-swatch').forEach(el => {
+        el.addEventListener('click', () => {
+            presets.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('active'));
+            el.classList.add('active');
+            drawing.setColor(el.dataset.color);
+            colorPicker.value = el.dataset.color;
+        });
+    });
+
+    // 自定义颜色
+    colorPicker.addEventListener('input', () => {
+        presets.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('active'));
+        drawing.setColor(colorPicker.value);
+    });
+
+    // 画笔粗细
+    brushSize?.addEventListener('input', () => {
+        drawing.setBrushSize(parseInt(brushSize.value));
+    });
+
+    // 画笔/橡皮擦切换
+    page.querySelectorAll('.btn-tool[data-tool]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const group = btn.closest('.tool-group');
+            if (group) {
+                group.querySelectorAll('.btn-tool[data-tool]').forEach(b => b.classList.remove('active'));
+            }
+            btn.classList.add('active');
+            drawing.setTool(btn.dataset.tool);
+        });
+    });
+
+    // 撤销
+    undoBtn?.addEventListener('click', () => drawing.undo());
+
+    // 清空
+    clearBtn?.addEventListener('click', () => {
+        showConfirm('确定要清空画布吗？').then(ok => { if (ok) drawing.clear(); });
+    });
+}
+
+/* ============================================================
+   10. 初始化画板
+   ============================================================ */
+function initGameCanvas() {
+    const canvas = document.getElementById('draw-canvas');
+    if (!canvas || STATE.canvasReady) return;
+    try {
+        const dc = new DrawingCanvas(canvas);
+        STATE.gameCanvas = dc;
+        STATE.canvasReady = true;
+        initToolControls(dc, 'page-game-play');
+        console.log("Game canvas initialized");
+    } catch (e) {
+        console.error("Failed to init game canvas:", e);
+    }
+}
+
+function initFreeDrawCanvas() {
+    const canvas = document.getElementById('fd-canvas');
+    if (!canvas || STATE.fdCanvasReady) return;
+    try {
+        const dc = new DrawingCanvas(canvas);
+        STATE.fdCanvas = dc;
+        STATE.fdCanvasReady = true;
+        initToolControls(dc, 'page-freedraw');
+        console.log("FreeDraw canvas initialized");
+    } catch (e) {
+        console.error("Failed to init freedraw canvas:", e);
+    }
+}
+
+/* ============================================================
+   11. 游戏流程
+   ============================================================ */
+function startNewGame() {
+    console.log("Starting new game...");
+
+    // 确保画板已初始化
+    if (!STATE.canvasReady) initGameCanvas();
+    if (!STATE.gameCanvas) {
+        showToast('画板初始化失败，请刷新页面重试');
+        return;
+    }
+
+    const activeTime = document.querySelector('.btn-chip[data-time].active');
+    const activeCat = document.querySelector('.btn-chip[data-cat].active');
+    const activeHint = document.querySelector('.btn-chip[data-hint].active');
+    const activeDiff = document.querySelector('.btn-chip[data-diff].active');
+
+    STATE.drawTime = parseInt(activeTime?.dataset.time || '90');
+    STATE.category = activeCat?.dataset.cat || 'mixed';
+    STATE.hintCount = parseInt(activeHint?.dataset.hint || '1');
+    STATE.difficulty = activeDiff?.dataset.diff || 'easy';
+
+    const { word, category } = pickWord(STATE.category, STATE.difficulty);
+    STATE.currentWord = word;
+    STATE.currentCategory = category;
+    STATE.hintsUsed = 0;
+    STATE.savedDrawingData = null;
+
+    // 清空并重置画布
+    STATE.gameCanvas.clear();
+    STATE.gameCanvas.setColor('#2c2c2c');
+    STATE.gameCanvas.setBrushSize(6);
+
+    // 更新 UI
+    const wordEl = document.getElementById('word-display');
+    if (wordEl) wordEl.textContent = word;
+    updateHintUI();
+
+    const timerEl = document.getElementById('timer-display');
+    if (timerEl) timerEl.textContent = STATE.drawTime;
+
+    startTimer(STATE.drawTime, (left) => {
+        const el = document.getElementById('timer-display');
+        if (el) {
+            el.textContent = left;
+            el.classList.toggle('warning', left <= 10);
+        }
+    }, () => { revealAnswer(); });
+
+    STATE.isPlaying = true;
+    showPage('game-play');
+}
+
+function updateHintUI() {
+    const el = document.getElementById('hint-count');
+    if (el) el.textContent = STATE.hintsUsed + '/' + STATE.hintCount;
+}
+
+function useHint() {
+    if (STATE.hintsUsed >= STATE.hintCount) {
+        showToast('💡 提示次数已用完！');
+        return;
+    }
+    STATE.hintsUsed++;
+    updateHintUI();
+    const chars = STATE.currentWord.split('');
+    const display = chars.map((c, i) => (i < STATE.hintsUsed) ? c : '＿').join(' ');
+    showToast('💡 提示: ' + display);
+}
+
+function revealAnswer() {
+    if (!STATE.isPlaying) return;
+    STATE.isPlaying = false;
+    stopTimer();
+
+    if (STATE.gameCanvas) {
+        STATE.savedDrawingData = STATE.gameCanvas.toDataURL();
+        const rCanvas = document.getElementById('reveal-canvas');
+        if (rCanvas) {
+            const rCtx = rCanvas.getContext('2d');
+            const parent = rCanvas.parentElement;
+            const dpr = window.devicePixelRatio || 1;
+            const w = parent.clientWidth || 400;
+            const h = parent.clientHeight || 300;
+            rCanvas.width = w * dpr;
+            rCanvas.height = h * dpr;
+            rCanvas.style.width = w + 'px';
+            rCanvas.style.height = h + 'px';
+            rCtx.scale(dpr, dpr);
+            const img = new Image();
+            img.onload = () => { rCtx.drawImage(img, 0, 0, w, h); };
+            img.src = STATE.savedDrawingData;
+        }
+    }
+
+    const rw = document.getElementById('reveal-word');
+    if (rw) rw.textContent = STATE.currentWord;
+    const rc = document.getElementById('reveal-comment');
+    if (rc) rc.value = '';
+    STATE.savedComment = '';
+    showPage('reveal');
+}
+
+function saveCurrentDrawing() {
+    if (!STATE.savedDrawingData) return;
+    const comment = document.getElementById('reveal-comment')?.value.trim() || '';
+    STATE.savedComment = comment;
+    const entry = saveToGallery(STATE.savedDrawingData, STATE.currentWord, comment);
+    if (entry) showToast('✅ 画作已保存到展览馆！');
+}
+
+function nextRound() {
+    STATE.savedDrawingData = null;
+    startNewGame();
+}
+
+/* ============================================================
+   12. 自由绘画保存
+   ============================================================ */
+function saveFreeDraw() {
+    if (!STATE.fdCanvasReady) initFreeDrawCanvas();
+    if (!STATE.fdCanvas) {
+        showToast('画板初始化失败');
+        return;
+    }
+    const dataUrl = STATE.fdCanvas.toDataURL();
+    const entry = saveToGallery(dataUrl, '自由创作', '');
+    if (entry) showToast('✅ 画作已保存到展览馆！');
+}
+
+/* ============================================================
+   13. 模态预览
+   ============================================================ */
+function openPreview(item) {
+    const modal = document.getElementById('modal-preview');
+    if (!modal) return;
+    document.getElementById('prem-image').src = item.dataUrl;
+    document.getElementById('prem-title').textContent = (item.word || '自由创作') + ' · ' + (item.date || '');
+    const commentEl = document.getElementById('prem-comment');
+    if (item.comment) {
+        commentEl.textContent = '✎ ' + item.comment;
+        commentEl.style.display = 'block';
+    } else {
+        commentEl.style.display = 'none';
+    }
+
+    // 下载
+    const dlBtn = document.getElementById('prem-download');
+    const newDl = dlBtn.cloneNode(true);
+    dlBtn.parentNode.replaceChild(newDl, dlBtn);
+    newDl.addEventListener('click', () => {
+        const a = document.createElement('a');
+        a.href = item.dataUrl;
+        a.download = 'drawguess_' + (item.word || 'art') + '_' + item.id + '.png';
+        a.click();
+        showToast('📥 画作已下载');
+    });
+
+    // 删除
+    const delBtn2 = document.getElementById('prem-delete');
+    const newDel = delBtn2.cloneNode(true);
+    delBtn2.parentNode.replaceChild(newDel, delBtn2);
+    newDel.addEventListener('click', async () => {
+        const ok = await showConfirm('确定要删除这幅画作吗？');
+        if (ok) {
+            deleteFromGallery(item.id);
+            renderGallery();
+            modal.classList.add('hidden');
+            showToast('🗑️ 画作已删除');
+        }
+    });
+
+    modal.classList.remove('hidden');
+}
+
+/* ============================================================
+   14. DOM Ready
+   ============================================================ */
+document.addEventListener('DOMContentLoaded', function() {
+    console.log("DOM ready – initializing app");
+
+    // 页面路由
+    document.querySelectorAll('[data-page]').forEach(function(el) {
+        el.addEventListener('click', function(e) {
+            var page = el.getAttribute('data-page');
+            console.log("Navigate to:", page);
+            if (page === 'game-play') {
+                startNewGame();
+                return;
+            }
+            if (page === 'home') {
+                stopTimer();
+                STATE.isPlaying = false;
+            }
+            showPage(page);
+        });
+    });
+
+    // 设置页：按钮组切换
+    document.querySelectorAll('.btn-chip').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            var parent = btn.parentElement;
+            if (parent) {
+                parent.querySelectorAll('.btn-chip').forEach(function(b) {
+                    b.classList.remove('active');
+                });
+            }
+            btn.classList.add('active');
+        });
+    });
+
+    // 游戏控制
+    var hintBtn = document.getElementById('btn-hint');
+    if (hintBtn) hintBtn.addEventListener('click', useHint);
+
+    var revealBtn = document.getElementById('btn-reveal');
+    if (revealBtn) revealBtn.addEventListener('click', revealAnswer);
+
+    var saveBtn = document.getElementById('btn-save-drawing');
+    if (saveBtn) saveBtn.addEventListener('click', saveCurrentDrawing);
+
+    var nextBtn = document.getElementById('btn-next-round');
+    if (nextBtn) nextBtn.addEventListener('click', nextRound);
+
+    // 自由绘画保存
+    var fdSave = document.getElementById('fd-save');
+    if (fdSave) fdSave.addEventListener('click', saveFreeDraw);
+
+    // 模态关闭
+    document.querySelectorAll('.modal-overlay, #prem-close').forEach(function(el) {
+        el.addEventListener('click', function(e) {
+            if (e.target === e.currentTarget) {
+                var m = e.target.closest('.modal');
+                if (m) m.classList.add('hidden');
+            }
+        });
+    });
+
+    // 画廊：清空
+    var delAll = document.getElementById('gallery-delete-all');
+    if (delAll) {
+        delAll.addEventListener('click', async function() {
+            var items = getGallery();
+            if (items.length === 0) { showToast('画廊已经空啦'); return; }
+            var ok = await showConfirm('确定要清空全部 ' + items.length + ' 幅画作吗？此操作不可撤销！');
+            if (ok) { clearGallery(); renderGallery(); showToast('🗑️ 画廊已清空'); }
+        });
+    }
+
+    // 画廊：点击预览（事件委托）
+    var grid = document.getElementById('gallery-grid');
+    if (grid) {
+        grid.addEventListener('click', function(e) {
+            var item = e.target.closest('.gallery-item');
+            if (!item) return;
+            var entry = getGallery().find(function(g) { return g.id === item.dataset.id; });
+            if (entry) openPreview(entry);
+        });
+    }
+
+    // 初始化画板（延迟到页面完全渲染后）
+    setTimeout(function() {
+        initGameCanvas();
+        initFreeDrawCanvas();
+        renderGallery();
+    }, 200);
+
+    // 窗口 resize
+    var resizeTimer;
+    window.addEventListener('resize', function() {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(function() {
+            if (STATE.gameCanvas) STATE.gameCanvas.resize();
+            if (STATE.fdCanvas) STATE.fdCanvas.resize();
+        }, 200);
+    });
+
+    // Ctrl+Z 撤销
+    document.addEventListener('keydown', function(e) {
+        if ((e.ctrlKey || e.metaKey) && e.key === 'z') {
+            e.preventDefault();
+            var activeId = document.querySelector('.page.active')?.id;
+            if (activeId === 'page-game-play' && STATE.gameCanvas) STATE.gameCanvas.undo();
+            else if (activeId === 'page-freedraw' && STATE.fdCanvas) STATE.fdCanvas.undo();
+        }
+    });
+
+    console.log("App initialized successfully");
+});
+
+</script>
+</body>
+</html>
+
